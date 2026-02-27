@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Faculty Dashboard - RemedialHub{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+        <div>
+            <h1>Faculty Dashboard</h1>
+            <p style="color: var(--text-muted);">Manage your scheduled make-up classes and remedial sessions.</p>
+        </div>
+        <a href="{% url 'schedule_class' %}" class="btn btn-primary">
+            + Schedule New Class
+        </a>
+    </div>
+
+    <div style="display: flex; gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="glass card" style="flex: 1; padding: 1.5rem; border-left: 4px solid var(--secondary);">
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">AI RUSH PREDICTION</div>
+            <div style="font-size: 1.25rem; font-weight: 700; color: #fff;">{{ rush_prediction }} Traffic</div>
+        </div>
+        <div class="glass card" style="flex: 2; padding: 1.5rem; border-left: 4px solid var(--primary);">
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">SMART RECOMMENDATION</div>
+            <div style="font-size: 1rem; color: #fff;">{{ recommendation }}</div>
+        </div>
+    </div>
+
+    {% if classes %}
+    <div style="display: grid; gap: 1.5rem;">
+        {% for mc in classes %}
+        <div class="glass card" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3 style="color: #fff; margin-bottom: 0.5rem;">{{ mc.subject }}</h3>
+                <div style="display: flex; gap: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">
+                    <span> {{ mc.date }}</span>
+                    <span>⏰ {{ mc.time }} ({{ mc.duration_minutes }} min)</span>
+                    <span> {{ mc.room }}</span>
+                </div>
+            </div>
+            <div style="text-align: right; display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-end;">
+                <div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">REMEDIAL CODE
+                    </div>
+                    <div
+                        style="font-family: monospace; font-size: 1.5rem; font-weight: 800; color: var(--secondary); letter-spacing: 2px; background: rgba(0,0,0,0.2); padding: 0.5rem 1rem; border-radius: var(--radius);">
+                        {{ mc.remedial_code }}
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <span class="badge badge-success">{{ mc.attendance_records.count }} Marked</span>
+                    <a href="{% url 'export_attendance' mc.id %}" class="btn"
+                        style="padding: 0.4rem 0.8rem; font-size: 0.8rem; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--glass-border);">
+                         Export CSV
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass card" style="text-align: center; padding: 4rem;">
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">You haven't scheduled any make-up classes yet.</p>
+        <a href="{% url 'schedule_class' %}" class="btn btn-primary">Schedule Your First Class</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

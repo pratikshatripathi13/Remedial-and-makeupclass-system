@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}{{ mc.subject }} — Faculty{% endblock %}
+{% block page_title %}{{ mc.subject }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ mc.subject }}</h1>
+        <p>{{ mc.date }} • {{ mc.time }} • {{ mc.room }} • Code: <span class="code-chip">{{ mc.remedial_code }}</span>
+        </p>
+    </div>
+    <a href="{% url 'faculty_dashboard' %}" class="btn btn-ghost">← Back</a>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:1.75rem;align-items:start;">
+    <div>
+
+        <!-- Registrations Table -->
+        <div style="margin-bottom:1.75rem;">
+            <h3 style="margin-bottom:1rem;"> Student Registrations ({{ registrations.count }})</h3>
+            {% if registrations %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Applied</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in registrations %}
+                        <tr>
+                            <td>
+                                <div style="font-weight:600;">{{ reg.student.get_full_name|default:reg.student.username }}</div>
+                                <div style="font-size:0.78rem;color:var(--text-muted);">{{ reg.student.username }}</div>
+                            </td>
+                            <td style="color:var(--text-muted);font-size:0.85rem;">{{ reg.applied_at|date:"M d, Y" }}
+                            </td>
+                            <td>
+                                <span
+                                    class="badge {% if reg.status == 'approved' %}badge-success{% elif reg.status == 'rejected' %}badge-danger{% else %}badge-warning{% endif %}">
+                                    {{ reg.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if reg.status == 'pending' %}
+                                <form method="POST" action="{% url 'approve_registration' reg.id %}"
+                                    style="display:inline-flex;gap:0.5rem;">
+                                    {% csrf_token %}
+                                    <button name="action" value="approve"
+                                        class="btn btn-success btn-sm">Approve</button>
+                                    <button name="action" value="reject" class="btn btn-danger btn-sm">Reject</button>
+                                </form>
+                                {% else %}
+                                <span style="color:var(--text-muted);font-size:0.8rem;">Reviewed {{ reg.reviewed_at|date:"M d" }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                
+                <h3>No applications yet</h3>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Attendance -->
+        <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                <h3> Attendance ({{ attendance.count }})</h3>
+                <a href="{% url 'export_attendance' mc.id %}" class="btn btn-ghost btn-sm"> Export CSV</a>
+            </div>
+            {% if attendance %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rec in attendance %}
+                        <tr>
+                            <td>
+                                <div style="font-weight:600;">{{ rec.student.get_full_name|default:rec.student.username }}</div>
+                            </td>
+                            <td style="color:var(--text-muted);font-size:0.85rem;">{{ rec.timestamp|date:"M d, Y H:i" }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                
+                <h3>No attendance yet</h3>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Upload Materials -->
+    <div class="card">
+        <h3 style="margin-bottom:1rem;"> Materials</h3>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Title</label>
+                {{ mat_form.title }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">File</label>
+                {{ mat_form.file }}
+            </div>
+            <button type="submit" name="upload_material" class="btn btn-primary"
+                style="width:100%;justify-content:center;">
+                Upload
+            </button>
+        </form>
+        {% if materials %}
+        <div style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1rem;">
+            {% for m in materials %}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0;">
+                <div>
+                    <div style="font-weight:600;font-size:0.88rem;">{{ m.title }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">{{ m.filename }}</div>
+                </div>
+                <a href="{{ m.file.url }}" class="btn btn-ghost btn-sm" download></a>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

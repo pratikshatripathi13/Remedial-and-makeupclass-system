@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Mark Attendance — RemedialHub{% endblock %}
+{% block page_title %}Mark Attendance{% endblock %}
+{% block nav_attend %}active{% endblock %}
+
+{% block content %}
+<div style="max-width:480px;margin:3rem auto;">
+    <div class="card" style="text-align:center;">
+        <div style="font-size:3rem;margin-bottom:1rem;"></div>
+        <h2 style="margin-bottom:0.5rem;">Enter Remedial Code</h2>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1.75rem;">
+            Enter the 8-character code provided by your instructor.
+        </p>
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            <input type="text" name="code" class="form-input code-input" maxlength="8" minlength="8"
+                style="text-transform:uppercase;letter-spacing:6px;font-size:1.6rem;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;padding:1rem;"
+                placeholder="XXXXXXXX" autofocus required>
+            <button type="submit" class="btn btn-primary btn-lg"
+                style="width:100%;margin-top:1.25rem;justify-content:center;">
+                Confirm Attendance
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

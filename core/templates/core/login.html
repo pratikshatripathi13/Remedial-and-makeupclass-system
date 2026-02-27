@@ -1,0 +1,479 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — RemedialHub{% endblock %}
+{% block page_title %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /*  Login Page  */
+    .login-wrap {
+        min-height: 100vh;
+        display: flex;
+        align-items: stretch;
+        background: #f0f4ff;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Left decorative panel */
+    .login-panel {
+        flex: 1;
+        min-height: 100vh;
+        background: linear-gradient(145deg, #3730a3 0%, #5b21b6 35%, #7c3aed 65%, #db2777 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 2.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Panel orbs */
+    .login-panel::before,
+    .login-panel::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.25;
+        animation: drift 10s ease-in-out infinite alternate;
+    }
+
+    .login-panel::before {
+        width: 350px;
+        height: 350px;
+        background: #f472b6;
+        top: -80px;
+        right: -80px;
+    }
+
+    .login-panel::after {
+        width: 280px;
+        height: 280px;
+        background: #34d399;
+        bottom: -60px;
+        left: -60px;
+        animation-duration: 13s;
+        animation-delay: -4s;
+    }
+
+    @keyframes drift {
+        0% {
+            transform: translate(0, 0);
+        }
+
+        100% {
+            transform: translate(25px, -20px);
+        }
+    }
+
+    /* Panel grid overlay */
+    .login-panel-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+        background-size: 50px 50px;
+        pointer-events: none;
+    }
+
+    .panel-brand {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        color: #fff;
+        margin-bottom: 3rem;
+    }
+
+    .panel-brand-icon {
+        width: 72px;
+        height: 72px;
+        background: rgba(255, 255, 255, 0.15);
+        border: 1.5px solid rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 1.25rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .panel-brand-name {
+        font-size: 2rem;
+        font-weight: 900;
+        letter-spacing: -1px;
+        margin-bottom: 0.4rem;
+    }
+
+    .panel-brand-sub {
+        font-size: 0.9rem;
+        opacity: 0.75;
+        line-height: 1.6;
+    }
+
+    .panel-features {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+        max-width: 340px;
+    }
+
+    .panel-feat {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 12px;
+        padding: 0.9rem 1.1rem;
+        backdrop-filter: blur(8px);
+        color: #fff;
+    }
+
+    .panel-feat-icon {
+        font-size: 1.25rem;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .panel-feat-text strong {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 700;
+        margin-bottom: 0.1rem;
+    }
+
+    .panel-feat-text span {
+        font-size: 0.78rem;
+        opacity: 0.72;
+    }
+
+    /* Right form panel */
+    .login-form-side {
+        width: 480px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2.5rem 2rem;
+        background: rgba(248, 250, 252, 0.97);
+    }
+
+    .login-box {
+        width: 100%;
+        max-width: 380px;
+    }
+
+    .login-box-header {
+        margin-bottom: 2.25rem;
+    }
+
+    .login-back-logo {
+        font-size: 1.5rem;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        color: #0f172a;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .login-back-logo span {
+        background: linear-gradient(135deg, #4f46e5, #db2777);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .login-box-header h2 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.5px;
+        margin-bottom: 0.4rem;
+    }
+
+    .login-box-header p {
+        font-size: 0.9rem;
+        color: #64748b;
+    }
+
+    /* Form fields */
+    .lf-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .lf-label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.45rem;
+    }
+
+    .lf-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        color: #0f172a;
+        font-size: 0.9rem;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .lf-input:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+    }
+
+    .lf-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .btn-login {
+        width: 100%;
+        padding: 0.85rem 1.5rem;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        letter-spacing: 0.02em;
+        box-shadow: 0 6px 24px rgba(99, 102, 241, 0.35);
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-top: 0.75rem;
+        font-family: inherit;
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(99, 102, 241, 0.45);
+    }
+
+    .btn-login:active {
+        transform: translateY(0);
+    }
+
+    .lf-divider {
+        border: none;
+        border-top: 1px solid #e2e8f0;
+        margin: 1.75rem 0;
+    }
+
+    .lf-footer {
+        text-align: center;
+        font-size: 0.8rem;
+        color: #94a3b8;
+        line-height: 1.6;
+    }
+
+    /* Demo Login Buttons */
+    .demo-section {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 2px dashed #e2e8f0;
+    }
+
+    .demo-section-title {
+        text-align: center;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #64748b;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .demo-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .btn-demo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        width: 100%;
+        padding: 0.85rem 1.25rem;
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        color: #334155;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-demo:hover {
+        border-color: #6366f1;
+        background: #f8fafc;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08);
+        color: #4f46e5;
+    }
+
+    .btn-demo-icon {
+        font-size: 1.2rem;
+    }
+
+    /* Role badges */
+    .role-badges {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+    }
+
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.28rem 0.7rem;
+        border-radius: 50px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .login-panel {
+            display: none;
+        }
+
+        .login-form-side {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+
+    <!-- Left Brand Panel -->
+    <div class="login-panel">
+        <div class="login-panel-grid"></div>
+
+        <div class="panel-brand">
+            <div class="panel-brand-icon">🎓</div>
+            <div class="panel-brand-name">RemedialHub</div>
+            <div class="panel-brand-sub">University Make-Up Class<br>& Remedial Session Platform</div>
+        </div>
+
+        <div class="panel-features">
+            <div class="panel-feat">
+                <div class="panel-feat-icon">📅</div>
+                <div class="panel-feat-text">
+                    <strong>Smart Scheduling</strong>
+                    <span>Effortlessly manage class sessions</span>
+                </div>
+            </div>
+            <div class="panel-feat">
+                <div class="panel-feat-icon">✅</div>
+                <div class="panel-feat-text">
+                    <strong>Attendance Tracking</strong>
+                    <span>Real-time presence monitoring</span>
+                </div>
+            </div>
+            <div class="panel-feat">
+                <div class="panel-feat-icon">📊</div>
+                <div class="panel-feat-text">
+                    <strong>Live Analytics</strong>
+                    <span>Charts and reports at a glance</span>
+                </div>
+            </div>
+            <div class="panel-feat">
+                <div class="panel-feat-icon">🛡️</div>
+                <div class="panel-feat-text">
+                    <strong>Role-Based Access</strong>
+                    <span>Student, Faculty &amp; Admin portals</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="login-form-side">
+        <div class="login-box">
+
+            <div class="login-back-logo">
+                🎓 Remedial<span>Hub</span>
+            </div>
+
+            <div class="login-box-header">
+                <h2>Welcome back 👋</h2>
+                <p>Sign in with your university credentials to continue.</p>
+            </div>
+
+            <div class="role-badges">
+                <span class="role-badge">🎓 Student</span>
+                <span class="role-badge">👨‍🏫 Faculty</span>
+                <span class="role-badge">🛡️ Admin</span>
+            </div>
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                <div class="lf-group">
+                    <label class="lf-label" for="username">Username</label>
+                    <input type="text" id="username" name="username" class="lf-input" placeholder="e.g. john.doe"
+                        required autofocus>
+                </div>
+                <div class="lf-group">
+                    <label class="lf-label" for="password">Password</label>
+                    <input type="password" id="password" name="password" class="lf-input" placeholder="••••••••"
+                        required>
+                </div>
+                <button type="submit" class="btn-login">
+                    Sign In &rarr;
+                </button>
+            </form>
+
+            <hr class="lf-divider">
+
+            <p class="lf-footer">
+                Don't have an account? Contact your administrator<br>for account creation and role assignment.
+            </p>
+
+            <div class="demo-section">
+                <div class="demo-section-title">One-Click Demo Access</div>
+                <div class="demo-cards">
+                    <a href="{% url 'demo_login' 'student' %}" class="btn-demo">
+                        <span class="btn-demo-icon">🎓</span> Demo as Student
+                    </a>
+                    <a href="{% url 'demo_login' 'faculty' %}" class="btn-demo">
+                        <span class="btn-demo-icon">👨‍🏫</span> Demo as Faculty
+                    </a>
+                    <a href="{% url 'demo_login' 'admin' %}" class="btn-demo">
+                        <span class="btn-demo-icon">🛡️</span> Demo as Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

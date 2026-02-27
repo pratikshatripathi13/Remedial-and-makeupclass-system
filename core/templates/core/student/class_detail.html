@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Class Detail — RemedialHub{% endblock %}
+{% block page_title %}Class Detail{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ mc.subject }}</h1>
+        <p>{{ mc.date }} • {{ mc.time }} • {{ mc.room }}</p>
+    </div>
+    <a href="{% url 'student_dashboard' %}" class="btn btn-ghost">← Back</a>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:1.75rem;">
+    <div>
+        {% if materials %}
+        <div class="card">
+            <h3 style="margin-bottom:1rem;"> Class Materials</h3>
+            {% for m in materials %}
+            <div
+                style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-top:1px solid var(--border);">
+                <div>
+                    <div style="font-weight:600;">{{ m.title }}</div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);">{{ m.filename }}</div>
+                </div>
+                <a href="{{ m.file.url }}" class="btn btn-primary btn-sm" download>Download</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card empty-state">
+            
+            <h3>No materials yet</h3>
+            <p>The faculty hasn't uploaded any materials.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:1rem;">Status</h3>
+        {% if registration %}
+        <span
+            class="badge {% if registration.status == 'approved' %}badge-success{% elif registration.status == 'rejected' %}badge-danger{% else %}badge-warning{% endif %}">
+            {{ registration.status }}
+        </span>
+        <div style="margin-top:1rem;font-size:0.85rem;color:var(--text-muted);">Applied: {{ registration.applied_at|date:"M d, Y" }}</div>
+        {% endif %}
+        <div style="margin-top:1rem;border-top:1px solid var(--border);padding-top:1rem;">
+            <div style="font-size:0.8rem;color:var(--text-muted);">Remedial Code</div>
+            <div class="code-chip" style="margin-top:0.4rem;">{{ mc.remedial_code }}</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>{% block title %}RemedialHub{% endblock %}</title>
+    {% load static %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div class="app-layout">
+
+        {# ── Sidebar ── #}
+        {% if user.is_authenticated %}
+        <aside class="sidebar">
+            <div class="sidebar-logo">Remedial<span>Hub</span></div>
+
+            {% if user.is_superuser or user.profile.role == 'admin' %}
+            <div class="sidebar-section">Admin</div>
+            <a href="{% url 'admin_dashboard' %}" class="nav-item {% block nav_admin %}{% endblock %}">
+                <span class="icon">🛡️</span> Dashboard
+            </a>
+            {% elif user.profile.role == 'faculty' %}
+            <div class="sidebar-section">Faculty</div>
+            <a href="{% url 'faculty_dashboard' %}" class="nav-item {% block nav_dash_f %}{% endblock %}">
+                <span class="icon">📊</span> Dashboard
+            </a>
+            <a href="{% url 'schedule_class' %}" class="nav-item {% block nav_sched %}{% endblock %}">
+                <span class="icon">➕</span> Schedule Class
+            </a>
+            {% elif user.profile.role == 'student' %}
+            <div class="sidebar-section">Student</div>
+            <a href="{% url 'student_dashboard' %}" class="nav-item {% block nav_dashboard %}{% endblock %}">
+                <span class="icon">🏠</span> Dashboard
+            </a>
+            <a href="{% url 'mark_attendance' %}" class="nav-item {% block nav_attend %}{% endblock %}">
+                <span class="icon"></span> Mark Attendance
+            </a>
+            {% endif %}
+
+            <div class="sidebar-section">Account</div>
+            <a href="{% url 'logout' %}" class="nav-item">
+                <span class="icon">🚪</span> Logout
+            </a>
+
+            <div class="sidebar-user">
+                <div class="avatar-circle">{{ user.username|first|upper }}</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="sidebar-user-role">{% if user.is_superuser %}Admin{% else %}{{ user.profile.role|title
+                        }}{% endif %}</div>
+                </div>
+            </div>
+        </aside>
+        {% endif %}
+
+        {# ── Main Content ── #}
+        {% if user.is_authenticated %}
+        <div class="main-content">
+            {% else %}
+            <div class="main-content" style="margin-left:0">
+                {% endif %}
+                <header class="topbar">
+                    <span class="topbar-title">{% block page_title %}{% endblock %}</span>
+                    {% if user.is_authenticated %}
+                    <span style="color:var(--text-muted);font-size:0.85rem;">
+                        👋 {{ user.get_full_name|default:user.username }}
+                    </span>
+                    {% endif %}
+                </header>
+
+                <div class="page-body fade-in">
+                    {% if messages %}
+                    {% for message in messages %}
+                    {% if message.tags == 'error' %}
+                    <div class="alert-bar alert-error">❌ {{ message }}</div>
+                    {% elif message.tags == 'warning' %}
+                    <div class="alert-bar alert-warning">⚠️ {{ message }}</div>
+                    {% elif message.tags == 'success' %}
+                    <div class="alert-bar alert-success">✅ {{ message }}</div>
+                    {% else %}
+                    <div class="alert-bar alert-info">ℹ️ {{ message }}</div>
+                    {% endif %}
+                    {% endfor %}
+                    {% endif %}
+
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+
+        </div>
+        {% block extra_js %}{% endblock %}
+</body>
+
+</html>

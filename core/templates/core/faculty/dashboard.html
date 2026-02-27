@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Faculty Dashboard — RemedialHub{% endblock %}
+{% block page_title %}{% endblock %}
+{% block nav_dash_f %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .faculty-wrap {
+        min-height: calc(100vh - 120px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="faculty-wrap">
+
+    <div class="role-banner role-banner-faculty">
+        <div>
+            <h1>👨‍🏫 Faculty Dashboard</h1>
+            <p>Manage your make-up classes, review requests, and monitor attendance.</p>
+        </div>
+        <div style="font-size: 3rem; opacity: 0.2;">👨‍🏫</div>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom: 2rem;">
+        <div class="glass-card stat-card" style="border-bottom: 3px solid #10b981;">
+            <div class="stat-label" style="color:#047857;">My Sessions</div>
+            <div class="stat-value">{{ classes.count }}</div>
+            <div class="stat-icon" style="color:#10b981;">📚</div>
+        </div>
+        <div class="glass-card stat-card" style="border-bottom: 3px solid #3b82f6;">
+            <div class="stat-label" style="color:#1d4ed8;">Enrolled Students</div>
+            <div class="stat-value" style="color:#2563eb;">{{ total_students }}</div>
+            <div class="stat-icon" style="color:#3b82f6;">👥</div>
+        </div>
+        <div class="glass-card stat-card" style="border-bottom: 3px solid #f59e0b;">
+            <div class="stat-label" style="color:#b45309;">Pending Requests</div>
+            <div class="stat-value" style="color:#d97706;">{{ pending_count }}</div>
+            <div class="stat-icon" style="color:#f59e0b;">⏳</div>
+        </div>
+    </div>
+
+    <!-- AI Insights -->
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:1.5rem;margin-bottom:2.5rem;">
+        <div class="glass-card" style="border-left:4px solid #8b5cf6; padding: 1.5rem;">
+            <div
+                style="font-size:0.75rem;color:#6b7280;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem;font-weight:700;">
+                🤖 AI Rush Forecast</div>
+            <div style="font-size:1.5rem;font-weight:900;color:#111827;margin-bottom:0.25rem;">{{ rush }} Traffic</div>
+            <div style="font-size:0.85rem;color:#6b7280;">Based on current system-wide registrations</div>
+        </div>
+        <div class="glass-card" style="border-left:4px solid #f59e0b; padding: 1.5rem;">
+            <div
+                style="font-size:0.75rem;color:#6b7280;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem;font-weight:700;">
+                💡 Smart Tip for Faculty</div>
+            <div style="font-size:1.05rem;color:#1f2937;font-weight:500;">{{ recommendation }}</div>
+        </div>
+    </div>
+
+    <!-- Class List -->
+    <div class="page-header"
+        style="background:#fff; padding:1.5rem; border-radius:var(--radius); box-shadow:0 1px 3px rgba(0,0,0,0.05); border:1px solid var(--border);">
+        <div>
+            <h2 style="font-size:1.25rem;font-weight:800;color:#111827;margin-bottom:0.25rem;">Scheduled Sessions</h2>
+            <p style="font-size:0.9rem;color:#6b7280;">Manage your make-up classes and remedial sessions</p>
+        </div>
+        <a href="{% url 'schedule_class' %}" class="btn"
+            style="background:#10b981; color:#fff; padding: 0.6rem 1.25rem; font-weight:700; border-radius:8px; box-shadow:0 4px 12px rgba(16,185,129,0.3);">➕
+            Schedule Class</a>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+        {% for mc in classes %}
+        <div class="glass-card class-card" style="margin-bottom:1.25rem; border-left: 4px solid #3b82f6;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+                <div style="flex:1;">
+                    <div class="subject" style="font-size:1.15rem;font-weight:800;color:#1e293b;">{{ mc.subject }}</div>
+                    <div class="meta" style="margin-top:0.5rem;">
+                        <span><strong style="color:#64748b;">📅</strong> {{ mc.date }}</span>
+                        <span><strong style="color:#64748b;">⏰</strong> {{ mc.time }} ({{ mc.duration_minutes }}
+                            min)</span>
+                        <span><strong style="color:#64748b;">📍</strong> {{ mc.room }}</span>
+                        <span
+                            style="background:#eff6ff;color:#1e40af;padding:2px 8px;border-radius:4px;font-weight:600;"><strong
+                                style="color:#3b82f6;">👥</strong> {{ mc.registered_count }}/{{ mc.max_students }}
+                            enrolled</span>
+                    </div>
+                </div>
+                <div
+                    style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap; background: rgba(255,255,255,0.5); padding: 0.75rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+                    <div style="text-align:center;margin-right:0.5rem;">
+                        <span
+                            style="display:block;font-size:0.7rem;color:#64748b;font-weight:700;text-transform:uppercase;">Code</span>
+                        <div class="code-chip" style="background:#e0e7ff;color:#3730a3;border:none;">{{ mc.remedial_code
+                            }}</div>
+                    </div>
+                    <span
+                        class="badge {% if mc.status == 'open' %}badge-success{% elif mc.status == 'completed' %}badge-muted{% else %}badge-warning{% endif %}"
+                        style="padding:0.4rem 0.8rem; font-size:0.75rem;">
+                        {{ mc.status }}
+                    </span>
+                    <a href="{% url 'faculty_class_detail' mc.id %}" class="btn"
+                        style="background:#fff;border:1px solid #cbd5e1;color:#1e293b;font-weight:600;">Manage →</a>
+                    <a href="{% url 'export_attendance' mc.id %}" class="btn"
+                        style="background:#f1f5f9;color:#475569;font-weight:600;"><span
+                            style="margin-right:4px;">📥</span> CSV</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state glass-card">
+            <div class="icon">📅</div>
+            <h3 style="color:#1e293b;">No sessions yet</h3>
+            <p style="margin-bottom:1.25rem;color:#64748b;">Create your first make-up class session to get started.</p>
+            <a href="{% url 'schedule_class' %}" class="btn" style="background:#10b981; color:#fff;">➕ Schedule
+                Class</a>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

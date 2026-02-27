@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}My Attendance - RemedialHub{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+        <div>
+            <h1>Attendance History</h1>
+            <p style="color: var(--text-muted);">View all the make-up classes you have attended.</p>
+        </div>
+        <a href="{% url 'join_class' %}" class="btn btn-primary">
+            + Mark New Attendance
+        </a>
+    </div>
+
+    {% if upcoming_alert %}
+    <div class="glass card pulse"
+        style="border-left: 4px solid var(--primary); margin-bottom: 2rem; padding: 1rem 1.5rem; background: rgba(99, 102, 241, 0.1);">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <span style="font-size: 1.5rem;">🔔</span>
+            <p style="color: #fff; font-weight: 500;">{{ upcoming_alert }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if attendances %}
+    <div style="display: grid; gap: 1rem;">
+        {% for record in attendances %}
+        <div class="glass card"
+            style="display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--success);">
+            <div>
+                <h3 style="color: #fff; margin-bottom: 0.25rem;">{{ record.make_up_class.subject }}</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                    {{ record.make_up_class.faculty.get_full_name|default:record.make_up_class.faculty.username }}
+                </p>
+            </div>
+            <div style="text-align: right;">
+                <div style="color: var(--success); font-weight: 600; margin-bottom: 0.25rem;">
+                    Present ✅
+                </div>
+                <div style="color: var(--text-muted); font-size: 0.8rem;">
+                    {{ record.timestamp|date:"M d, Y • H:i" }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass card" style="text-align: center; padding: 4rem;">
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">No attendance records found yet.</p>
+        <a href="{% url 'join_class' %}" class="btn btn-primary">Mark Attendance Now</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard — RemedialHub{% endblock %}
+{% block page_title %}{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-body {
+        background: var(--bg);
+    }
+
+    .student-wrap {
+        background: var(--bg);
+        min-height: calc(100vh - 120px);
+    }
+
+    .student-hero {
+        background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+        border-radius: var(--radius-lg);
+        padding: 2.5rem 3rem;
+        color: white;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(59, 130, 246, 0.2);
+    }
+
+    .student-hero::after {
+        content: '';
+        position: absolute;
+        right: 2rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 8rem;
+        opacity: 0.1;
+        pointer-events: none;
+    }
+
+    .student-hero h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .student-hero p {
+        font-size: 1rem;
+        opacity: 0.9;
+        max-width: 500px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="student-wrap">
+
+    {% if alert %}
+    <div class="alert-bar alert-info pulse"
+        style="margin-bottom:1.5rem; background: #eff6ff; border-left: 4px solid #3b82f6;">
+         <strong>{{ alert }}</strong>
+    </div>
+    {% endif %}
+
+    <div class="student-hero">
+        <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}! </h1>
+        <p>This is your Student Dashboard. Track your applications, view open sessions, and mark your attendance.</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="glass-card stat-card" style="border-bottom: 3px solid #3b82f6;">
+            <div class="stat-label">Applied Classes</div>
+            <div class="stat-value">{{ my_registrations.count }}</div>
+            
+        </div>
+        <div class="glass-card stat-card" style="border-bottom: 3px solid #10b981;">
+            <div class="stat-label">Available Now</div>
+            <div class="stat-value" style="color:var(--primary);">{{ available_classes.count }}</div>
+            
+        </div>
+        <div class="glass-card stat-card" style="border-bottom: 3px solid #8b5cf6;">
+            <div class="stat-label">Approved</div>
+            <div class="stat-value" style="color:var(--success);">{{ my_registrations|dictsort:"status"|length }}</div>
+            
+        </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.75rem;align-items:start;">
+
+        <!-- Available Classes -->
+        <div>
+            <div class="page-header" style="margin-bottom:1rem;">
+                <div>
+                    <h2 style="font-size:1.2rem;font-weight:800;color:var(--text);">Open Classes</h2>
+                    <p style="font-size:0.85rem;color:var(--text-muted);">Classes available for registration</p>
+                </div>
+                <a href="{% url 'mark_attendance' %}" class="btn btn-primary btn-sm">Mark Attendance</a>
+            </div>
+            {% for mc in available_classes %}
+            <div class="glass-card class-card" style="margin-bottom:1rem; padding: 1.25rem;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+                    <div style="flex:1;">
+                        <div class="subject" style="font-size:1.1rem; color: #1e40af;">{{ mc.subject }}</div>
+                        <div class="meta" style="margin-top:0.4rem;">
+                            <span><strong style="color:#64748b;"> Date:</strong> {{ mc.date }}</span>
+                            <span><strong style="color:#64748b;">⏰ Time:</strong> {{ mc.time }}</span>
+                            <span><strong style="color:#64748b;"> Room:</strong> {{ mc.room }}</span>
+                        </div>
+                        <div style="margin-top:0.75rem;display:flex;gap:0.5rem;align-items:center;">
+                            <span class="badge badge-primary"
+                                style="background: #e0e7ff; color: #3730a3; border: none;">{{ mc.seats_available }}
+                                seats</span>
+                            <span style="font-size:0.8rem;color:var(--text-subtle);">Prof. {{ mc.faculty.get_full_name|default:mc.faculty.username }}</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'apply_for_class' mc.id %}" class="btn btn-primary"
+                        style="flex-shrink:0; border-radius: 8px;">Apply Now</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state glass-card">
+                
+                <h3 style="color: #475569;">No open classes right now</h3>
+                <p>Check back later for new remedial sessions.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- My Registrations -->
+        <div>
+            <div class="page-header" style="margin-bottom:1rem;">
+                <div>
+                    <h2 style="font-size:1.2rem;font-weight:800;color:var(--text);">My Registrations</h2>
+                    <p style="font-size:0.85rem;color:var(--text-muted);">Track your application statuses</p>
+                </div>
+            </div>
+            {% for reg in my_registrations %}
+            <div class="glass-card"
+                style="margin-bottom:1rem; padding: 1.25rem; border-left: 5px solid
+        {% if reg.status == 'approved' %}#10b981{% elif reg.status == 'rejected' %}#ef4444{% else %}#f59e0b{% endif %};">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+                    <div>
+                        <div style="font-weight:800;color:#1e293b;margin-bottom:0.25rem;font-size:1.05rem;">{{ reg.make_up_class.subject }}</div>
+                        <div style="font-size:0.85rem;color:var(--text-muted);">
+                             {{ reg.make_up_class.date }} at {{ reg.make_up_class.time }} <br>
+                             {{ reg.make_up_class.room }}
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <span
+                            class="badge {% if reg.status == 'approved' %}badge-success{% elif reg.status == 'rejected' %}badge-danger{% else %}badge-warning{% endif %}"
+                            style="padding: 0.4rem 0.8rem; font-size: 0.75rem;">
+                            {{ reg.status }}
+                        </span>
+                        {% if reg.status == 'approved' %}
+                        <div style="margin-top:0.75rem;">
+                            <a href="{% url 'student_class_detail' reg.make_up_class.id %}" class="btn btn-ghost btn-sm"
+                                style="font-size:0.8rem;border-color:#cbd5e1;">View Materials →</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state glass-card">
+                
+                <h3 style="color: #475569;">No registrations yet</h3>
+                <p>Apply for an open class on the left to get started.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}
